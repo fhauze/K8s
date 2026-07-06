@@ -8,7 +8,7 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "http://agromonev.local:9999"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://agromonev.local"
 spec:
   ingressClassName: nginx # <--- PENYELAMAT: Mengaitkan Ingress ke Controller yang Running
   rules:
@@ -39,10 +39,10 @@ spec:
             name: survey-svc
             port:
               number: 80
-      - path: /api/v2
+      - path: /api/survey/v1
         pathType: Prefix
         backend:
           service:
-            name: golang-v1-deploy
+            name: golang-v2-svc
             port:
               number: 80

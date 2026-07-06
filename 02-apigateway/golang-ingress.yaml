@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: golang-v2-ingress
+  namespace: agromonev
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://agromonev.local"
+    nginx.ingress.kubernetes.io/rewrite-target: /api/survey/v1/$2
+
+spec:
+  ingressClassName: nginx
+
+  rules:
+  - host: api.agromonev.local
+    http:
+      paths:
+      - path: /api/v2(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: golang-v2-svc
+            port:
+              number: 80

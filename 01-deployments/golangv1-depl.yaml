@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: golang-v1-deploy
+  namespace: agromonev # Wajib masuk ke namespace yang sama dengan Agromonev
+spec:
+  replicas: 2 # Dijalankan 2 pod demi High Availability lokal
+  selector:
+    matchLabels:
+      app: golang-v1-api
+  template:
+    metadata:
+      labels:
+        app: golang-v1-api
+    spec:
+      containers:
+      - name: golang-v1-container
+        image: agromonev/golang-service:v1 # Memanggil nama image yang baru kita build
+        imagePullPolicy: Never # Paksa mencari di lokal KIND
+        ports:
+        - containerPort: 8080 # Port internal sesuai EXPOSE di Dockerfile
+        env:
+        - name: DB_CONNECTION
+          value: "pgsql"
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: db-environment
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: db-environment
+              key: DB_PORT
+        - name: DB_DATABASE
+          valueFrom:
+            configMapKeyRef:
+              name: db-environment
+              key: DB_DATABASE
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: agromonev-secrets
+              key: DB_USERNAME
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: agromonev-secrets
+              key: DB_PASSWORD 
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: golang-v2-svc # Nama DNS internal unik untuk aplikasi Go ini
+  namespace: agromonev
+spec:
+  selector:
+    app: golang-v2-api
+  ports:
+  - protocol: TCP
+    port: 80         # Membuka port standar 80 untuk konsumsi internal kluster
+    targetPort: 8080 # Meneruskan data ke port 8080 di dalam kontainer Golang

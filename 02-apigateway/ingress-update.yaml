@@ -33,24 +33,25 @@ spec:
             name: farmer-svc
             port:
               number: 80
-        # path: /api/auth
-        # pathType: Prefix
-        path: /api/(auth)(/|$)(.*)
-        pathType: ImplementationSpecific
+        path: /api/auth
+        pathType: Prefix
+        # path: /api/(auth)(/|$)(.*)
+        # pathType: ImplementationSpecific
       - backend:
           service:
             name: survey-svc
             port:
               number: 80
-        # path: /api/map
-        # pathType: Prefix
-        path: /api/(map)(/|$)(.*)
-        pathType: ImplementationSpecific
+        path: /api/map
+        pathType: Prefix
+        # path: /api/(map)(/|$)(.*)
+        # pathType: ImplementationSpecific
       - backend:
           service:
-            name: golang-v2-svc # <-- PERBAIKAN 1: Menggunakan nama Service yang benar
+            name: golang-v2-svc
             port:
               number: 80
-        path: /api/v2(/|$)(.*)           # <-- PERBAIKAN 2: Jika pakai rewrite target, ubah jadi: /api/v2(/|$)(.*)
+        path: /api
+        # path: /api/v2(/|$)(.*)         
         # pathType: Prefix
-        pathType: ImplementationSpecific
+        # pathType: ImplementationSpecific

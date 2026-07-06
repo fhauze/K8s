@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agromonev-ingress
+  namespace: agromonev
+  annotations:
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://agromonev.local:9999"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+
+spec:
+  ingressClassName: nginx
+
+  rules:
+    - host: agromonev.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: react-frontend-svc
+                port:
+                  number: 80
+
+    - host: api.agromonev.local
+      http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: farmer-svc
+                port:
+                  number: 80
+
+          - path: /api/map
+            pathType: Prefix
+            backend:
+              service:
+                name: survey-svc
+                port:
+                  number: 80
