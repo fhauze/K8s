@@ -1,0 +1,15 @@
+# FROM ://microsoft.com AS build-env
+FROM golang:alpine AS builder
+WORKDIR /app
+
+COPY *.csproj ./
+RUN dotnet restore
+
+COPY . ./
+RUN dotnet publish -c Release -o out
+
+FROM ://microsoft.com
+WORKDIR /app
+COPY --from=build-env /app/out .
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "SurveyService.dll"]

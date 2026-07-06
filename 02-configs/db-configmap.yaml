@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-environment
+  namespace: agromonev
+data:
+  DB_HOST: "host.docker.internal" # Mengarah ke localhost komputer Mac Anda via Colima
+  DB_PORT: "5432"
+  DB_DATABASE: "agrodev"
+  DB_USERNAME: "fauzgabriel"
+  DB_PASSWORD: "asalada123"

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: react-frontend-deploy
+  namespace: agromonev # Masuk ke namespace yang sama
+spec:
+  replicas: 1 # 1 Pod saja sudah sangat kuat untuk menyajikan file statis React
+  selector:
+    matchLabels:
+      app: react-frontend
+  template:
+    metadata:
+      labels:
+        app: react-frontend
+    spec:
+      containers:
+      - name: nginx-react
+        image: agromonev/react-frontend:v1 # Memanggil nama image hasil build Vite Anda sebelumnya
+        imagePullPolicy: Never # Memaksa Colima mencari di lokal, bukan internet
+        ports:
+        - containerPort: 80
+        resources: # Batasan resource yang ringan
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "100m"
+            memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: react-frontend-svc
+  namespace: agromonev
+spec:
+  selector:
+    app: react-frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80

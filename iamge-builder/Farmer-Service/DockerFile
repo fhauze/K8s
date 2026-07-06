@@ -1,0 +1,26 @@
+FROM php:8.3-apache
+
+# Install ekstensi PHP yang dibutuhkan untuk PostgreSQL & optimasi
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    libzip-dev \
+    zip \
+    unzip \
+    && docker-php-ext-install pdo pdo_pgsql zip
+
+# Aktifkan mod_rewrite untuk routing Laravel
+RUN a2enmod rewrite
+
+# Ubah DocumentRoot Apache ke folder /public milik Laravel
+ENV APACHE_DOCUMENT_ROOT /var/www/html/public
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
+
+WORKDIR /var/www/html
+COPY . .
+
+# Mengatur permission folder storage agar Laravel bisa menulis log/cache
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
+EXPOSE 80
+CMD ["apache2-foreground"]

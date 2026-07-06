@@ -1,0 +1,56 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agromonev-ingress
+  namespace: agromonev
+  annotations:
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://agromonev.local:9999"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    # Opsional: Buka komentar di bawah ini jika Gin Anda tidak membaca folder/path "/api/v2" di kodenya
+    # nginx.ingress.kubernetes.io/rewrite-target: /api/v2(/|$)(.*)
+    # nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/rewrite-target: /api/$2
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: agromonev.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: react-frontend-svc
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  - host: api.agromonev.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: farmer-svc
+            port:
+              number: 80
+        # path: /api/auth
+        # pathType: Prefix
+        path: /api/(auth)(/|$)(.*)
+        pathType: ImplementationSpecific
+      - backend:
+          service:
+            name: survey-svc
+            port:
+              number: 80
+        # path: /api/map
+        # pathType: Prefix
+        path: /api/(map)(/|$)(.*)
+        pathType: ImplementationSpecific
+      - backend:
+          service:
+            name: golang-v2-svc # <-- PERBAIKAN 1: Menggunakan nama Service yang benar
+            port:
+              number: 80
+        path: /api/v2(/|$)(.*)           # <-- PERBAIKAN 2: Jika pakai rewrite target, ubah jadi: /api/v2(/|$)(.*)
+        # pathType: Prefix
+        pathType: ImplementationSpecific

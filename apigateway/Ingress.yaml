@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agromonev-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: / # Mengatur ulang target URL jika diperlukan
+    nginx.ingress.kubernetes.io/enable-cors: "true" # Otomatis mengaktifkan CORS untuk React
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://localhost:3000" # URL React Anda
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: agromonev.local # Domain utama aplikasi Anda
+    http:
+      paths:
+      - path: /api/farmers
+        pathType: Prefix
+        backend:
+          service:
+            name: farmer-svc # Dilempar ke Service Farmer
+            port:
+              number: 80
+      - path: /api/surveys
+        pathType: Prefix
+        backend:
+          service:
+            name: survey-svc # Dilempar ke Service Survey
+            port:
+              number: 80

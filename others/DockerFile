@@ -1,0 +1,17 @@
+# 1. Menggunakan SDK .NET 10 untuk membuild aplikasi
+FROM ://microsoft.com AS build-env
+WORKDIR /App
+
+# Copy file csproj dan restore dependencies
+COPY *.csproj ./
+RUN dotnet restore
+
+# Copy seluruh source code dan publish aplikasi
+COPY . ./
+RUN dotnet publish -c Release -o out
+
+# 2. Menggunakan runtime ASP.NET 10 yang ringan untuk menjalankan aplikasi
+FROM ://microsoft.com
+WORKDIR /App
+COPY --from=build-env /App/out .
+ENTRYPOINT ["dotnet", "NamaAplikasiAnda.dll"]

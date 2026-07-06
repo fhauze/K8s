@@ -1,0 +1,4 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agromonev # Nama folder virtual/isolasi di Kubernetes Anda

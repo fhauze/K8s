@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apiservice-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apiservice
+  template:
+    metadata:
+      labels:
+        app: apiservice
+    spec:
+      containers:
+        - name: apiservice-container
+          image: fauzgabriel/apiservice:v1  # Ganti dengan username Docker Hub Anda
+          imagePullPolicy: Always            # WAJIB: Memaksa Kubernetes selalu download dari cloud
+          ports:
+            - containerPort: 8080            # Port default aplikasi .NET 10 Anda
